@@ -10,6 +10,8 @@ project to demonstrate building a small app and pushing it to GitHub.
 - Mark tasks as completed (`done ID`)
 - Remove a single task (`remove ID`) or wipe completed ones (`clear`)
 - Tasks persist in a plain `tasks.json` file next to the script
+- Validates saved task data and protects existing data from malformed JSON
+- Writes task updates through a temporary file before replacing the saved file
 
 ## Requirements
 
@@ -53,13 +55,34 @@ $ python todo.py list
 
 Tasks are saved to `tasks.json`, created automatically on first use.
 Use `--file path/to/other.json` to keep several independent task lists.
+The `--file` option works before or after the subcommand, for example:
+
+```bash
+python todo.py --file work.json add "Prepare report"
+python todo.py add "Prepare report" --file work.json
+```
+
+If the JSON file is malformed or contains invalid task records, the app
+prints an error and leaves the file untouched instead of silently starting
+with an empty list. Updates are written to a temporary file in the same
+directory and then replace the task file.
+
+## Tests
+
+Run the automated test suite with:
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Project structure
 
 ```
 sample-todo-app/
 ├── todo.py        # the whole app, a single script
-└── README.md      # this file
+├── tests/
+│   └── test_todo.py
+└── README.md
 ```
 
 ## License
